@@ -1,3 +1,4 @@
+
 import re
 from dataclasses import dataclass
 
@@ -48,6 +49,15 @@ VAGUE_PATTERNS = [
 ]
 
 
+# Common wording where "should" describes an expected
+# capability rather than an undecided preference.
+EXPECTED_CAPABILITY_PATTERNS = [
+    r"\bshould\s+(?:be\s+able\s+to|allow|let|support|include|provide|have)\b",
+    r"\bmust\s+(?:be\s+able\s+to|allow|let|support|include|provide|have)\b",
+    r"\bneeds?\s+to\s+(?:be\s+able\s+to|allow|let|support|include|provide|have)\b",
+]
+
+
 def classify_finding(finding: CandidateFinding) -> ClassifiedFinding:
     """Classify a requirement without confusing brevity with uncertainty."""
 
@@ -63,15 +73,8 @@ def classify_finding(finding: CandidateFinding) -> ClassifiedFinding:
             "Finding has no source wording to assess.",
         )
 
-    hedge = _find_match(evidence, HEDGE_PATTERNS)
-
-    if hedge:
-        return ClassifiedFinding(
-            finding,
-            "unclear",
-            f"Source wording contains uncertainty or preference: '{hedge}'.",
-        )
-
+    # Check vague terms first. A requirement may be explicit
+    # but still contain a vague quality or deadline.
     vague = _find_match(evidence, VAGUE_PATTERNS)
 
     if vague:
@@ -80,6 +83,27 @@ def classify_finding(finding: CandidateFinding) -> ClassifiedFinding:
             "unclear",
             f"Source contains vague quality wording: '{vague}'. "
             "The intended meaning needs clarification.",
+        )
+
+    hedge = _find_match(evidence, HEDGE_PATTERNS)
+
+    if hedge:
+        # Common capability phrases can express an expected
+        # feature rather than a tentative preference.
+        if _is_expected_capability(evidence):
+            if _is_explicit_requirement(finding):
+                return ClassifiedFinding(
+                    finding,
+                    "confirmed",
+                    "The source describes an expected capability. "
+                    "The requirement is explicit, while implementation "
+                    "details can be clarified separately.",
+                )
+
+        return ClassifiedFinding(
+            finding,
+            "unclear",
+            f"Source wording contains uncertainty or preference: '{hedge}'.",
         )
 
     if _is_explicit_requirement(finding):
@@ -112,6 +136,13 @@ def _find_match(text: str, patterns: list[str]) -> str | None:
             return match.group(0)
 
     return None
+
+
+def _is_expected_capability(text: str) -> bool:
+    return any(
+        re.search(pattern, text, re.IGNORECASE)
+        for pattern in EXPECTED_CAPABILITY_PATTERNS
+    )
 
 
 def _is_explicit_requirement(finding: CandidateFinding) -> bool:

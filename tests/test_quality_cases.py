@@ -1,7 +1,7 @@
 
 import unittest
 
-from engine.rules import run_rules
+from engine.rules import run_rules, analyze_request
 from engine.decision_catalog import detect_missing_decisions
 
 
@@ -222,6 +222,120 @@ class TestRequirementExtractionQuality(unittest.TestCase):
         )
 
         self.assertNotIn("payment_rules", missing)
+
+    # Bakery-specific regression tests
+
+    def test_bakery_objective_is_not_asked_as_missing(self):
+        text = (
+            "I need a modern website for my bakery. "
+            "It should have a homepage, menu and contact page. "
+            "Customers should be able to order cakes online. "
+            "I need it quickly."
+        )
+
+        missing = self.missing_keys(text)
+
+        self.assertNotIn("objective", missing)
+
+        result = analyze_request(text, assisted=False)
+
+        questions = [
+            item["text"].lower()
+            for item in result["questions"]
+        ]
+
+        self.assertFalse(
+            any("project objective" in question for question in questions),
+            "The engine should not ask for the already stated bakery objective."
+        )
+
+    def test_bakery_online_ordering_is_not_asked_again(self):
+        text = (
+            "I need a modern website for my bakery. "
+            "It should have a homepage, menu and contact page. "
+            "Customers should be able to order cakes online. "
+            "I need it quickly."
+        )
+
+        result = analyze_request(text, assisted=False)
+
+        questions = [
+            item["text"].lower()
+            for item in result["questions"]
+        ]
+
+        self.assertFalse(
+            any(
+                "website features" in question
+                or "what features" in question
+                for question in questions
+            ),
+            "The engine should not ask a generic feature question "
+            "when online ordering is already specified."
+        )
+
+    def test_bakery_quickly_generates_specific_deadline_clarification(self):
+        text = (
+            "I need a modern website for my bakery. "
+            "It should have a homepage, menu and contact page. "
+            "Customers should be able to order cakes online. "
+            "I need it quickly."
+        )
+
+        result = analyze_request(text, assisted=False)
+
+        questions = [
+            item["text"].lower()
+            for item in result["questions"]
+        ]
+
+        self.assertTrue(
+            any("quickly" in question for question in questions),
+            "The unclear word 'quickly' should generate a clarification."
+        )
+
+        self.assertFalse(
+            any(
+                "project deadline" in question
+                and "quickly" not in question
+                for question in questions
+            ),
+            "The engine should not ask a generic deadline question "
+            "when 'quickly' is already identified as unclear."
+        )
+
+    def test_bakery_online_ordering_has_no_duplicate_acceptance_criterion(self):
+        text = (
+            "I need a modern website for my bakery. "
+            "It should have a homepage, menu and contact page. "
+            "Customers should be able to order cakes online. "
+            "I need it quickly."
+        )
+
+        findings = self.get_findings(text)
+
+        features = [
+            item for item in findings
+            if item.finding.category == "feature"
+            and "order cakes online" in item.finding.label.lower()
+        ]
+
+        acceptance_criteria = [
+            item for item in findings
+            if item.finding.category == "acceptance_criteria"
+            and "order cakes online" in item.finding.label.lower()
+        ]
+
+        self.assertTrue(
+            features,
+            "Online cake ordering should remain a feature finding."
+        )
+
+        self.assertEqual(
+            acceptance_criteria,
+            [],
+            "Online ordering should not be duplicated as an acceptance criterion."
+        )
 
 
 if __name__ == "__main__":
