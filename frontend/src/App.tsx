@@ -1,5 +1,6 @@
 
 import { useReducer, useState } from "react";
+
 import {
   ArrowLeft,
   FileText,
@@ -17,13 +18,28 @@ import { analyzeRequest } from "./api/analysis";
 
 import Layout from "./components/Layout";
 import LandingPage from "./components/LandingPage";
+import AuthPage from "./components/AuthPage";
+
+import Dashboard, {
+  type WorkspaceUser
+} from "./components/dashboard";
+
 import RequestInput from "./components/RequestInput";
 import AnalysisResults from "./components/AnalysisResults";
 
-type Page = "home" | "app";
+type Page =
+  | "home"
+  | "auth"
+  | "app"
+  | "dashboard"
+  | "analysis"
+  | "history"
+  | "settings";
 
 function App() {
   const [page, setPage] = useState<Page>("home");
+
+  const [user, setUser] = useState<WorkspaceUser | null>(null);
 
   const [state, dispatch] = useReducer(
     analysisReducer,
@@ -32,7 +48,11 @@ function App() {
 
   const [activeTab, setActiveTab] = useState("findings");
 
-  async function handleAnalyze(text: string, assisted: boolean) {
+  // ANALYSE REQUEST
+  async function handleAnalyze(
+    text: string,
+    assisted: boolean
+  ) {
     dispatch({
       type: "START",
       text
@@ -50,6 +70,7 @@ function App() {
       });
 
       setActiveTab("findings");
+
     } catch (error) {
       dispatch({
         type: "ERROR",
@@ -61,128 +82,188 @@ function App() {
     }
   }
 
+  // LOGOUT
+  function handleLogout() {
+    setUser(null);
+
+    dispatch({
+      type: "RESET"
+    });
+
+    setActiveTab("findings");
+    setPage("home");
+  }
+
+  // LOGIN / SIGNUP SUCCESS
+  function handleAuthenticated(authUser: WorkspaceUser) {
+    setUser(authUser);
+    setPage("dashboard");
+  }
+
+  // AUTH PAGE
+  if (page === "auth") {
+    return (
+      <AuthPage
+        onAuthenticated={handleAuthenticated}
+        onBack={() => setPage("home")}
+      />
+    );
+  }
+
+  // HOME PAGE
+  if (page === "home") {
+    return (
+      <Layout
+        page="home"
+        onNavigate={(nextPage) => setPage(nextPage)}
+      >
+        <LandingPage
+          onLaunch={() => setPage("auth")}
+        />
+      </Layout>
+    );
+  }
+
+  // PROTECT WORKSPACE FROM EMPTY USER STATE
+  if (!user) {
+    return (
+      <AuthPage
+        onAuthenticated={handleAuthenticated}
+        onBack={() => setPage("home")}
+      />
+    );
+  }
+
+  // DASHBOARD / HISTORY / SETTINGS / ANALYSIS
   return (
-    <Layout page={page} onNavigate={setPage}>
-      {page === "home" ? (
-        <LandingPage onLaunch={() => setPage("app")} />
-      ) : (
-        <main className="analysis-workspace redesigned-analysis">
-          <header className="simple-workspace-header">
+    <Dashboard
+      user={user}
+      page={page}
+      onNavigate={setPage}
+      onLogout={handleLogout}
+    >
+
+      {/* ANALYSE REQUEST PAGE */}
+      {page === "analysis" && (
+        <div className="br-analysis-content">
+
+          <div className="br-analysis-heading">
+
             <button
-              className="simple-workspace-brand"
-              onClick={() => setPage("home")}
+              className="br-analysis-back"
+              onClick={() => setPage("dashboard")}
             >
-              <span className="simple-brand-icon">
+              <ArrowLeft size={16} />
+              Back to Dashboard
+            </button>
+
+            <div className="br-analysis-eyebrow">
+              <Sparkles size={15} />
+              SMARTER PROJECT PLANNING
+            </div>
+
+            <h1>Analyse a Request</h1>
+
+            <p>
+              Turn your client's request into clear requirements,
+              useful questions and a structured project brief.
+            </p>
+
+          </div>
+
+          {/* REQUEST INPUT */}
+          <section className="br-analysis-request-card">
+
+            <div className="br-analysis-card-heading">
+
+              <span>
                 <FileText size={21} />
               </span>
 
-              <span>
-                BriefReady<span className="simple-brand-ai">AI</span>
-                <small>WORKSPACE</small>
-              </span>
-            </button>
+              <div>
+                <h2>Start with your project request</h2>
 
-            <button
-              className="simple-back-button"
-              onClick={() => setPage("home")}
-            >
-              <ArrowLeft size={16} />
-              Back to website
-            </button>
-          </header>
-
-          <div className="redesigned-analysis-content">
-            <section className="redesigned-analysis-intro">
-              <div className="redesigned-eyebrow">
-                <Sparkles size={15} />
-                SMARTER PROJECT PLANNING
+                <p>
+                  Paste the client's message or describe your project below.
+                </p>
               </div>
 
-              <h1>Request Analysis</h1>
+            </div>
 
-              <p>
-                Turn your client's request into clear requirements,
-                useful questions and a structured project brief.
-              </p>
-            </section>
+            <RequestInput
+              onAnalyze={handleAnalyze}
+              loading={state.loading}
+              initialText={state.originalText}
+            />
 
-            <section className="redesigned-request-section">
-              <div className="redesigned-card-heading">
-                <div className="redesigned-card-icon">
-                  <FileText size={21} />
-                </div>
-
-                <div>
-                  <h2>Start with your project request</h2>
-                  <p>
-                    Paste the client's message or describe your project below.
-                  </p>
-                </div>
+            {state.error && (
+              <div className="error-message" role="alert">
+                {state.error}
               </div>
-
-              <RequestInput
-                onAnalyze={handleAnalyze}
-                loading={state.loading}
-                initialText={state.originalText}
-              />
-
-              {state.error && (
-                <div className="error-message" role="alert">
-                  {state.error}
-                </div>
-              )}
-            </section>
-
-            {state.result && (
-              <AnalysisResults
-                result={state.result}
-                originalText={state.originalText}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                dispatch={dispatch}
-              />
             )}
 
-            {!state.result && (
-              <section className="redesigned-benefits">
-                <div className="redesigned-benefit">
-                  <span>
-                    <FileText size={19} />
-                  </span>
+          </section>
 
-                  <div>
-                    <strong>Understand the request</strong>
-                    <p>Identify the client's main expectations.</p>
-                  </div>
-                </div>
-
-                <div className="redesigned-benefit">
-                  <span>
-                    <Activity size={19} />
-                  </span>
-
-                  <div>
-                    <strong>Find missing details</strong>
-                    <p>Discover unclear or incomplete requirements.</p>
-                  </div>
-                </div>
-
-                <div className="redesigned-benefit">
-                  <span>
-                    <ShieldCheck size={19} />
-                  </span>
-
-                  <div>
-                    <strong>Build with confidence</strong>
-                    <p>Prepare a more structured project brief.</p>
-                  </div>
-                </div>
-              </section>
-            )}
+          {/* ANALYSIS RESULTS */}
+          {state.result && (
+          <div className="redesigned-analysis">
+            <AnalysisResults
+              result={state.result}
+              originalText={state.originalText}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              dispatch={dispatch}
+            />
           </div>
-        </main>
+        )}
+
+          {/* BENEFITS */}
+          {!state.result && (
+            <section className="br-analysis-benefits">
+
+              <div>
+                <span>
+                  <FileText size={19} />
+                </span>
+
+                <strong>Understand the request</strong>
+
+                <p>
+                  Identify the client's main expectations.
+                </p>
+              </div>
+
+              <div>
+                <span>
+                  <Activity size={19} />
+                </span>
+
+                <strong>Find missing details</strong>
+
+                <p>
+                  Discover unclear or incomplete requirements.
+                </p>
+              </div>
+
+              <div>
+                <span>
+                  <ShieldCheck size={19} />
+                </span>
+
+                <strong>Build with confidence</strong>
+
+                <p>
+                  Prepare a more structured project brief.
+                </p>
+              </div>
+
+            </section>
+          )}
+
+        </div>
       )}
-    </Layout>
+
+    </Dashboard>
   );
 }
 

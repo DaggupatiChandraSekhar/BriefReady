@@ -12,7 +12,7 @@ import {
 interface LayoutProps {
   children: ReactNode;
   page: "home" | "app";
-  onNavigate: (page: "home" | "app") => void;
+  onNavigate: (page: "home" | "app" | "auth") => void;
 }
 
 export default function Layout({
@@ -24,10 +24,8 @@ export default function Layout({
   const [menuOpen, setMenuOpen] = useState(false);
 
   function goTo(section: string) {
-
     if (page !== "home") {
       onNavigate("home");
-
       setMenuOpen(false);
 
       setTimeout(() => {
@@ -39,7 +37,6 @@ export default function Layout({
       }, 100);
 
     } else {
-
       document
         .getElementById(section)
         ?.scrollIntoView({
@@ -50,138 +47,103 @@ export default function Layout({
     }
   }
 
-  /*
-   * ANALYSIS WORKSPACE
-   * No public website header or footer.
-   */
-
+  // ANALYSIS WORKSPACE
   if (page === "app") {
     return <>{children}</>;
   }
 
-  /*
-   * PUBLIC HOME WEBSITE
-   */
-
+  // PUBLIC HOME WEBSITE
   return (
-
     <>
-
       <header className="site-header">
-
         <div className="site-header-inner">
 
           {/* BRAND */}
-
           <button
             className="site-brand"
             onClick={() => onNavigate("home")}
             aria-label="BriefReady home"
           >
-
             <span className="site-brand-icon">
               <FileText size={22} />
             </span>
 
             <span>BriefReady</span>
 
-            <span className="brand-ai">
-              AI
-            </span>
-
+            <span className="brand-ai">AI</span>
           </button>
 
           {/* NAVIGATION */}
-
           <nav
             className={`site-nav ${
               menuOpen ? "nav-open" : ""
             }`}
           >
-
-            <button
-              onClick={() => onNavigate("home")}
-            >
+            <button onClick={() => onNavigate("home")}>
               Home
             </button>
 
-            <button
-              onClick={() => goTo("features")}
-            >
+            <button onClick={() => goTo("features")}>
               Features
             </button>
 
-            <button
-              onClick={() => goTo("how-it-works")}
-            >
+            <button onClick={() => goTo("how-it-works")}>
               How it works
             </button>
 
-            <button
-              onClick={() => goTo("about")}
-            >
+            <button onClick={() => goTo("about")}>
               About
             </button>
 
-            <button
-              onClick={() => goTo("contact")}
-            >
+            <button onClick={() => goTo("contact")}>
               Contact
             </button>
 
+            {/* MOBILE LAUNCH */}
             <button
               className="mobile-launch"
               onClick={() => {
-                onNavigate("app");
+                onNavigate("auth");
                 setMenuOpen(false);
               }}
             >
               Launch workspace
               <ArrowUpRight size={16} />
             </button>
-
           </nav>
 
           {/* DESKTOP CTA */}
-
           <button
             className="header-cta"
-            onClick={() => onNavigate("app")}
+            onClick={() => onNavigate("auth")}
           >
             Launch workspace
             <ArrowUpRight size={16} />
           </button>
 
           {/* MOBILE MENU */}
-
           <button
             className="mobile-menu-button"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle navigation"
           >
-
             {menuOpen ? (
               <X size={23} />
             ) : (
               <Menu size={23} />
             )}
-
           </button>
 
         </div>
-
       </header>
 
       {/* HOME PAGE */}
-
       <main className="public-main">
         {children}
       </main>
 
       {/* HOME PAGE FOOTER */}
-
       <footer className="site-footer">
-
         <div className="footer-inner">
 
           <button
@@ -201,10 +163,7 @@ export default function Layout({
           </span>
 
         </div>
-
       </footer>
-
     </>
-
   );
 }

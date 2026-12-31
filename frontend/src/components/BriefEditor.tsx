@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Save, CalendarDays, FileText } from "lucide-react";
 import type { Brief } from "../types/analysis";
 
 interface BriefEditorProps {
@@ -16,11 +17,9 @@ type ArrayField =
 
 function BriefEditor({ brief, onSave }: BriefEditorProps) {
   const [draft, setDraft] = useState<Brief>(brief);
+  const [saved, setSaved] = useState(false);
 
-  function updateField(
-    field: keyof Brief,
-    value: string
-  ): void {
+  function updateField(field: keyof Brief, value: string) {
     setDraft((prev) => {
       if (field === "deadline") {
         return { ...prev, deadline: value || null };
@@ -32,59 +31,94 @@ function BriefEditor({ brief, onSave }: BriefEditorProps) {
 
       return prev;
     });
+
+    setSaved(false);
   }
 
-  function updateArrayField(
-    field: ArrayField,
-    value: string
-  ): void {
+  function updateArrayField(field: ArrayField, value: string) {
     setDraft((prev) => ({
       ...prev,
       [field]: value.split("\n")
     }));
+
+    setSaved(false);
   }
 
   const arrayFields: {
     key: ArrayField;
     label: string;
+    description: string;
   }[] = [
-    { key: "objectives", label: "Objectives" },
-    { key: "deliverables", label: "Deliverables" },
-    { key: "constraints", label: "Constraints" },
-    { key: "responsibilities", label: "Responsibilities" },
-    { key: "acceptanceCriteria", label: "Acceptance Criteria" }
+    {
+      key: "objectives",
+      label: "Objectives",
+      description: "What the project needs to achieve"
+    },
+    {
+      key: "deliverables",
+      label: "Deliverables",
+      description: "What needs to be delivered"
+    },
+    {
+      key: "constraints",
+      label: "Constraints",
+      description: "Limitations or project conditions"
+    },
+    {
+      key: "responsibilities",
+      label: "Responsibilities",
+      description: "Who is responsible for each task"
+    },
+    {
+      key: "acceptanceCriteria",
+      label: "Acceptance Criteria",
+      description: "How the final work will be evaluated"
+    }
   ];
 
+  function handleSave() {
+    onSave?.(draft);
+    setSaved(true);
+  }
+
   return (
-    <div className="space-y-5 rounded-xl border p-5">
+    <div className="brief-editor">
+      <div className="brief-editor-heading">
+        <div className="brief-editor-icon">
+          <FileText size={21} />
+        </div>
 
-      <h2 className="text-xl font-semibold">
-        Edit Project Brief
-      </h2>
+        <div>
+          <h3>Edit Project Brief</h3>
+          <p>Review and refine your structured project requirements.</p>
+        </div>
+      </div>
 
-      <div>
-        <label className="mb-2 block font-medium">
+      <div className="brief-field">
+        <label htmlFor="project-overview">
           Project Overview
         </label>
 
         <textarea
-          className="w-full rounded-lg border p-3"
+          id="project-overview"
           rows={4}
           value={draft.projectOverview}
           onChange={(e) =>
             updateField("projectOverview", e.target.value)
           }
+          placeholder="Describe the project overview..."
         />
       </div>
 
-      {arrayFields.map(({ key, label }) => (
-        <div key={key}>
-          <label className="mb-2 block font-medium">
-            {label}
-          </label>
+      {arrayFields.map(({ key, label, description }) => (
+        <div className="brief-field" key={key}>
+          <label htmlFor={`brief-${key}`}>{label}</label>
+          <span className="brief-field-description">
+            {description}
+          </span>
 
           <textarea
-            className="w-full rounded-lg border p-3"
+            id={`brief-${key}`}
             rows={4}
             value={draft[key].join("\n")}
             onChange={(e) =>
@@ -95,14 +129,15 @@ function BriefEditor({ brief, onSave }: BriefEditorProps) {
         </div>
       ))}
 
-      <div>
-        <label className="mb-2 block font-medium">
-          Deadline
+      <div className="brief-field">
+        <label htmlFor="project-deadline">
+          <CalendarDays size={16} />
+          Project Deadline
         </label>
 
         <input
+          id="project-deadline"
           type="text"
-          className="w-full rounded-lg border p-3"
           value={draft.deadline ?? ""}
           onChange={(e) =>
             updateField("deadline", e.target.value)
@@ -111,14 +146,16 @@ function BriefEditor({ brief, onSave }: BriefEditorProps) {
         />
       </div>
 
-      <button
-        type="button"
-        onClick={() => onSave?.(draft)}
-        className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
-      >
-        Save Brief
-      </button>
-
+      <div className="brief-save-row">
+        <button
+          type="button"
+          className="brief-save-button"
+          onClick={handleSave}
+        >
+          <Save size={17} />
+          {saved ? "Saved successfully" : "Save Project Brief"}
+        </button>
+      </div>
     </div>
   );
 }
