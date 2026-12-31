@@ -2,48 +2,45 @@
 """
 BriefReady Analysis Service
 
-Connects the Backend API to the AI/NLP Engine.
-
-The engine integration will be completed against the
-actual interface supplied by the engine developer.
+Connects the FastAPI backend to the NLP engine.
 """
 
 from typing import Any
+from uuid import uuid4
 
+from starlette.concurrency import run_in_threadpool
+
+from engine.rules import analyze_request as engine_analyze_request
 from backend.schemas.models import AnalysisResponse
 
 
 async def analyze_request(
     text: str,
     assisted: bool = False,
-) -> AnalysisResponse | dict[str, Any]:
-    """
-    Delegate analysis to the NLP engine.
+) -> AnalysisResponse:
 
-    Args:
-        text: Original, unmodified client request.
-        assisted: Whether optional AI assistance is requested.
+    if not isinstance(text, str):
+        raise TypeError("Analysis text must be a string.")
 
-    Returns:
-        A result conforming to the BriefReady API contract.
-
-    Raises:
-        NotImplementedError: Until the engine integration
-        interface is agreed and connected.
-    """
-
-    if not text or not text.strip():
+    if not text.strip():
         raise ValueError("Analysis text cannot be empty.")
 
     if len(text) > 10_000:
         raise ValueError("Analysis text exceeds the maximum length.")
 
-    # TODO:
-    # Connect to the actual engine entry point after the
-    # engine developer confirms its public function signature.
-    #
-    # Do not fabricate analysis results or evidence here.
-
-    raise NotImplementedError(
-        "NLP engine integration is pending."
+    # Run synchronous NLP processing outside the async event loop.
+    result: dict[str, Any] = await run_in_threadpool(
+        engine_analyze_request,
+        text,
+        assisted,
     )
+
+    if not isinstance(result, dict):
+        raise TypeError("NLP engine must return a dictionary.")
+
+    # Backend owns analysis ID generation according to API contract.
+    result = dict(result)
+    result["analysisId"] = f"analysis-{uuid4().hex[:12]}"
+
+    # Validate the complete engine response against our API schema.
+    return AnalysisResponse.model_validate(result)
