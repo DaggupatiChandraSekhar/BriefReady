@@ -15,170 +15,61 @@ class MissingDecision:
 
 
 DECISION_CATALOG = [
-    MissingDecision(
-        "objective",
-        "Project objective",
-        "scope",
-        "What is the main goal of this project?",
-    ),
-    MissingDecision(
-        "target_audience",
-        "Target audience",
-        "scope",
-        "Who will use or benefit from the product?",
-    ),
-    MissingDecision(
-        "deliverables",
-        "Project deliverables",
-        "scope",
-        "What exactly must be delivered?",
-    ),
-    MissingDecision(
-        "deadline",
-        "Project deadline",
-        "timeline",
-        "When must the project be completed?",
-    ),
-    MissingDecision(
-        "budget",
-        "Project budget",
-        "cost",
-        "What budget has been allocated?",
-    ),
-    MissingDecision(
-        "responsibilities",
-        "Responsibilities",
-        "delivery",
-        "Who will provide content, assets, and other required materials?",
-    ),
-    MissingDecision(
-        "acceptance_criteria",
-        "Acceptance criteria",
-        "scope",
-        "How will the completed project be evaluated and approved?",
-    ),
-    MissingDecision(
-        "approver",
-        "Final approver",
-        "delivery",
-        "Who will review and approve the final result?",
-    ),
-    MissingDecision(
-        "support",
-        "Post-delivery support",
-        "delivery",
-        "Is maintenance or support required after delivery?",
-    ),
-    MissingDecision(
-        "website_pages",
-        "Website pages",
-        "scope",
-        "Which pages or sections should the website contain?",
-    ),
-    MissingDecision(
-        "website_features",
-        "Website features",
-        "functionality",
-        "Which features and interactions are required?",
-    ),
-    MissingDecision(
-        "hosting_domain",
-        "Hosting and domain",
-        "delivery",
-        "Who will handle hosting and domain setup?",
-    ),
-    MissingDecision(
-        "supported_devices",
-        "Supported devices",
-        "functionality",
-        "Which devices and screen sizes must the website support?",
-    ),
-    MissingDecision(
-        "mobile_platforms",
-        "Mobile platforms",
-        "scope",
-        "Should the mobile app support Android, iOS, or both?",
-    ),
-    MissingDecision(
-        "accounts",
-        "User accounts",
-        "functionality",
-        "Are user accounts, login, or authentication required?",
-    ),
-    MissingDecision(
-        "data",
-        "Data requirements",
-        "functionality",
-        "What data must the application store or process?",
-    ),
-    MissingDecision(
-        "publishing",
-        "App publishing",
-        "delivery",
-        "Who will handle app store publishing and deployment?",
-    ),
-    MissingDecision(
-        "booking_availability",
-        "Booking availability",
-        "functionality",
-        "How should availability, schedules, and booking slots work?",
-    ),
-    MissingDecision(
-        "payment_rules",
-        "Payment rules",
-        "cost",
-        "Are payments required, and which payment methods or rules apply?",
-    ),
-    MissingDecision(
-        "cancellations",
-        "Cancellation rules",
-        "functionality",
-        "What cancellation or rescheduling rules should apply?",
-    ),
-    MissingDecision(
-        "reminders",
-        "Booking reminders",
-        "functionality",
-        "Are booking confirmations or reminders required?",
-    ),
+    MissingDecision("objective", "Project objective", "scope",
+                    "What is the main goal of this project?"),
+    MissingDecision("target_audience", "Target audience", "scope",
+                    "Who will use or benefit from the product?"),
+    MissingDecision("deliverables", "Project deliverables", "scope",
+                    "What exactly must be delivered?"),
+    MissingDecision("deadline", "Project deadline", "timeline",
+                    "When must the project be completed?"),
+    MissingDecision("budget", "Project budget", "cost",
+                    "What budget has been allocated?"),
+    MissingDecision("responsibilities", "Responsibilities", "delivery",
+                    "Who will provide content, assets, and other required materials?"),
+    MissingDecision("acceptance_criteria", "Acceptance criteria", "scope",
+                    "How will the completed project be evaluated and approved?"),
+    MissingDecision("approver", "Final approver", "delivery",
+                    "Who will review and approve the final result?"),
+    MissingDecision("support", "Post-delivery support", "delivery",
+                    "Is maintenance or support required after delivery?"),
+    MissingDecision("website_pages", "Website pages", "scope",
+                    "Which pages or sections should the website contain?"),
+    MissingDecision("website_features", "Website features", "functionality",
+                    "Which features and interactions are required?"),
+    MissingDecision("hosting_domain", "Hosting and domain", "delivery",
+                    "Who will handle hosting and domain setup?"),
+    MissingDecision("supported_devices", "Supported devices", "functionality",
+                    "Which devices and screen sizes must the website support?"),
+    MissingDecision("mobile_platforms", "Mobile platforms", "scope",
+                    "Should the mobile app support Android, iOS, or both?"),
+    MissingDecision("accounts", "User accounts", "functionality",
+                    "Are user accounts, login, or authentication required?"),
+    MissingDecision("data", "Data requirements", "functionality",
+                    "What data must the application store or process?"),
+    MissingDecision("publishing", "App publishing", "delivery",
+                    "Who will handle app store publishing and deployment?"),
+    MissingDecision("booking_availability", "Booking availability", "functionality",
+                    "How should availability, schedules, and booking slots work?"),
+    MissingDecision("payment_rules", "Payment rules", "cost",
+                    "Are payments required, and which payment methods or rules apply?"),
+    MissingDecision("cancellations", "Cancellation rules", "functionality",
+                    "What cancellation or rescheduling rules should apply?"),
+    MissingDecision("reminders", "Booking reminders", "functionality",
+                    "Are booking confirmations or reminders required?"),
 ]
 
 
-# Phrases that indicate a decision has not been made.
 UNDECIDED_PATTERN = re.compile(
-    r"\b("
-    r"not decided|"
-    r"not yet decided|"
-    r"undecided|"
-    r"still deciding|"
-    r"to be decided|"
-    r"not confirmed|"
-    r"yet to be determined|"
-    r"not sure"
-    r")\b",
+    r"\b(not decided|not yet decided|undecided|still deciding|"
+    r"to be decided|not confirmed|yet to be determined|not sure)\b",
     re.IGNORECASE,
 )
 
 
-# Explicit negations that indicate an exclusion or a negative decision.
 NEGATION_PATTERN = re.compile(
-    r"\b("
-    r"do not|"
-    r"don't|"
-    r"does not|"
-    r"doesn't|"
-    r"did not|"
-    r"didn't|"
-    r"will not|"
-    r"won't|"
-    r"must not|"
-    r"should not|"
-    r"shouldn't|"
-    r"exclude|"
-    r"excluded|"
-    r"without|"
-    r"no"
-    r")\b",
+    r"\b(do not|don't|does not|doesn't|did not|didn't|will not|"
+    r"won't|must not|should not|shouldn't|exclude|excluded|without|no)\b",
     re.IGNORECASE,
 )
 
@@ -205,10 +96,7 @@ def detect_missing_decisions(text):
 def _detect_project_types(text):
     project_types = set()
 
-    if re.search(
-        r"\b(booking|appointment|reservation)\b",
-        text,
-    ):
+    if re.search(r"\b(booking|appointment|reservation)\b", text):
         project_types.add("booking")
 
     if re.search(
@@ -230,7 +118,6 @@ def _detect_project_types(text):
 
 
 def _is_relevant(key, project_types):
-    # Payment decisions apply to websites and booking systems.
     if key == "payment_rules":
         return bool(project_types & {"website", "booking"})
 
@@ -270,6 +157,10 @@ def _has_mention(key, text):
     patterns = {
         "objective": [
             r"\b(build|create|develop|make|design|launch)\b",
+            r"\b(need|want|looking for|require)\b.{0,60}"
+            r"\b(website|web app|web application|mobile app|application)\b",
+            r"\b(website|web app|web application|mobile app|application)\b"
+            r".{0,50}\b(for|to help|to support)\b",
         ],
         "target_audience": [
             r"\b(for|targeting|audience|customers|users)\b",
@@ -279,7 +170,8 @@ def _has_mention(key, text):
         ],
         "deadline": [
             r"\b(by|before|within|deadline|launch date|due date|"
-            r"next week|next month|days|weeks|months)\b",
+            r"next week|next month|days|weeks|months|quickly|urgently|"
+            r"as soon as possible|immediately|right away|soon)\b",
         ],
         "budget": [
             r"\b(budget|cost|price|₹|\$|usd|inr|dollars)\b",
@@ -306,13 +198,16 @@ def _has_mention(key, text):
             r"\b(search|login|sign up|signup|checkout|online ordering|"
             r"booking|cart|registration|filtering|user account|"
             r"gallery|dashboard|reporting)\b",
+            r"\b(order|ordering|purchase|buy)\b.{0,40}"
+            r"\b(online|through the website|on the website)\b",
+            r"\b(online|through the website|on the website)\b"
+            r".{0,40}\b(order|ordering|purchase|buy)\b",
         ],
         "hosting_domain": [
             r"\b(hosting|domain|server|deployment|deploy)\b",
         ],
         "supported_devices": [
-            r"\b(desktop|mobile|tablet|responsive|devices|"
-            r"screen sizes)\b",
+            r"\b(desktop|mobile|tablet|responsive|devices|screen sizes)\b",
         ],
         "mobile_platforms": [
             r"\b(android|ios|iphone|both platforms)\b",
@@ -326,8 +221,7 @@ def _has_mention(key, text):
             r"information|data processing)\b",
         ],
         "publishing": [
-            r"\b(app store|play store|publishing|publish|"
-            r"deployment|release)\b",
+            r"\b(app store|play store|publishing|publish|deployment|release)\b",
         ],
         "booking_availability": [
             r"\b(availability|time slots|schedule|scheduling|"
@@ -354,13 +248,9 @@ def _has_mention(key, text):
         for match in matches:
             sentence = _get_sentence(text, match.start(), match.end())
 
-            # If the sentence explicitly says the decision is undecided,
-            # treat it as unresolved rather than specified.
             if UNDECIDED_PATTERN.search(sentence):
                 return False
 
-            # An explicit exclusion is still a stated decision.
-            # Example: "Do not include online payments."
             if NEGATION_PATTERN.search(sentence):
                 return True
 
@@ -370,7 +260,6 @@ def _has_mention(key, text):
 
 
 def _get_sentence(text, start, end):
-    # Find the nearest sentence boundaries around the matched phrase.
     left = max(
         text.rfind(".", 0, start),
         text.rfind("!", 0, start),

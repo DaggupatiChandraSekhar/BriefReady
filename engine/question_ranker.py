@@ -48,8 +48,6 @@ QUESTION_TEMPLATES = {
 }
 
 
-# Priority weights based on project importance.
-# High >= 6, Medium 4-5, Low <= 3.
 CATEGORY_SCORES = {
     "scope": 6,
     "cost": 5,
@@ -94,13 +92,18 @@ def rank_questions(result: RulesEngineResult, limit: int = 7) -> QuestionRanking
 
     questions = []
 
-    # Missing decision questions
+    # Missing decision questions.
     for decision in result.missing_decisions:
         key = decision.key
 
         template = QUESTION_TEMPLATES.get(key)
 
         if not template:
+            continue
+
+        # Avoid asking generic questions when the request
+        # already contains a related explicit requirement.
+        if _should_skip_missing_decision(key, result):
             continue
 
         category = DECISION_CATEGORY_MAP.get(
@@ -122,12 +125,22 @@ def rank_questions(result: RulesEngineResult, limit: int = 7) -> QuestionRanking
             )
         )
 
-    # Unclear findings
+    # Unclear findings.
     for item in result.findings:
         if item.status != "unclear":
             continue
 
         finding = item.finding
+
+        # If an unclear deadline was detected, it already provides
+        # a specific clarification. Avoid a second generic deadline
+        # question for the same unresolved timeframe.
+        if finding.category == "deadline":
+            questions = [
+                question
+                for question in questions
+                if question.id != "missing-deadline"
+            ]
 
         score = _unclear_score(finding.category)
 
@@ -135,8 +148,8 @@ def rank_questions(result: RulesEngineResult, limit: int = 7) -> QuestionRanking
             RankedQuestion(
                 id=f"unclear-{finding.start}-{finding.category}",
                 question=(
-                    f"What specific meaning or measurable criteria "
-                    f"should apply to this requirement: "
+                    "What specific meaning or measurable criteria "
+                    "should apply to this requirement: "
                     f"'{finding.evidence}'?"
                 ),
                 priority=_priority(score),
@@ -205,6 +218,56 @@ def rank_questions(result: RulesEngineResult, limit: int = 7) -> QuestionRanking
         reserve_questions=reserve_questions,
         all_questions=ordered_questions,
     )
+
+
+def _should_skip_missing_decision(key, result):
+    findings = result.findings
+
+    # A concrete feature has already been identified.
+    # Avoid repeating a broad feature-discovery question.
+    if key == "website_features":
+        return any(
+            item.finding.category == "feature"
+            and item.status == "confirmed"
+            for item in findings
+        )
+
+    # If specific page requirements were already extracted,
+    # don't ask the generic page-list question.
+    if key == "website_pages":
+        page_terms = (
+            "homepage",
+            "home page",
+            "menu page",
+            "contact page",
+            "about page",
+            "services page",
+            "products page",
+            "pricing page",
+            "gallery",
+            "faq",
+            "blog",
+        )
+
+        return any(
+            item.finding.category == "deliverable"
+            and any(
+                term in item.finding.label.lower()
+                or term in item.finding.evidence.lower()
+                for term in page_terms
+            )
+            for item in findings
+        )
+
+    # A vague deadline finding already has its own clarification.
+    if key == "deadline":
+        return any(
+            item.finding.category == "deadline"
+            and item.status == "unclear"
+            for item in findings
+        )
+
+    return False
 
 
 def _priority(score):

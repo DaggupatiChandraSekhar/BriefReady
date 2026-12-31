@@ -15,15 +15,40 @@ class CandidateFinding:
     origin: str = "rule"
 
 
-# Project outputs and application types only.
+# Project outputs and application types.
 # Business domains such as bakery, restaurant, school, and hospital
-# should not be treated as deliverables by themselves.
+# are not treated as deliverables by themselves.
 DELIVERABLE_PATTERN = re.compile(
     r"\b("
     r"portfolio|e-commerce|ecommerce|"
     r"website|web\s+site|web\s+app|mobile\s+app|mobile\s+application|"
-    r"homepage|landing\s+page|product\s+gallery|"
-    r"dashboard|report|prototype|wireframe"
+    r"homepage|home\s+page|landing\s+page|"
+    r"product\s+gallery|dashboard|report|prototype|wireframe|"
+    r"menu\s+page|contact\s+page|about\s+page|"
+    r"services?\s+page|products?\s+page|"
+    r"pricing\s+page|gallery\s+page|"
+    r"faq\s+page|blog\s+page|"
+    r"checkout\s+page|booking\s+page|"
+    r"login\s+page|registration\s+page"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+# Standalone page names that are commonly mentioned without
+# the word "page", e.g. "homepage, menu and contact page".
+PAGE_NAME_PATTERN = re.compile(
+    r"\b("
+    r"homepage|home\s+page|"
+    r"menu|"
+    r"contact|"
+    r"about|"
+    r"services|"
+    r"products|"
+    r"pricing|"
+    r"gallery|"
+    r"faq|"
+    r"blog"
     r")\b",
     re.IGNORECASE,
 )
@@ -38,6 +63,10 @@ FEATURE_PATTERN = re.compile(
     r"sales\s+dashboard|"
     r"monthly\s+sales|"
     r"online\s+ordering|"
+    r"online\s+order(?:ing)?\s+for\s+"
+    r"(?:cakes?|products?|food|items)|"
+    r"order\s+(?:cakes?|products?|food|items)"
+    r"\s+online|"
     r"appointment\s+booking|"
     r"book\s+appointments|"
     r"email\s+reminders|"
@@ -95,6 +124,10 @@ NUMBER_WORDS = (
 DATE_PHRASE = (
     r"(?:"
     r"tomorrow|today|soon|asap|"
+    r"quickly|urgently|"
+    r"as\s+soon\s+as\s+possible|"
+    r"right\s+away|"
+    r"immediately|"
     r"(?:next|this)\s+(?:week|month|year)|"
     r"end\s+of\s+(?:the\s+)?(?:month|week|year)|"
     rf"{NUMBER_WORDS}\s+(?:days?|weeks?|months?|years?)|"
@@ -223,13 +256,6 @@ def _is_redundant_content_responsibility(
     match: re.Match,
     text: str,
 ) -> bool:
-    """
-    Avoid a redundant full-sentence responsibility finding when
-    the client/team is simply providing content assets already
-    extracted as individual content findings.
-
-    Other responsibility statements remain extractable.
-    """
     responsibility_text = match.group(0).lower()
 
     is_providing_content = re.search(
@@ -256,6 +282,7 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
     findings: List[CandidateFinding] = []
     entity_matches: List[Tuple[int, int]] = []
 
+    # Explicit deliverables and application types.
     for match in DELIVERABLE_PATTERN.finditer(text):
         findings.append(
             _make_finding(
@@ -267,6 +294,29 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
         )
         entity_matches.append(match.span())
 
+    # Individual page names.
+    # Avoid duplicate matches when the name is already part
+    # of a phrase such as "contact page" or "homepage".
+    for match in PAGE_NAME_PATTERN.finditer(text):
+        covered_by_deliverable = any(
+            start <= match.start() and match.end() <= end
+            for start, end in entity_matches
+        )
+
+        if covered_by_deliverable:
+            continue
+
+        findings.append(
+            _make_finding(
+                "deliverable",
+                match,
+                text,
+                "Recognized website page requirement.",
+            )
+        )
+        entity_matches.append(match.span())
+
+    # Functional features.
     for match in FEATURE_PATTERN.finditer(text):
         if _is_negated(text, match.start()):
             continue
@@ -281,6 +331,7 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
         )
         entity_matches.append(match.span())
 
+    # Content and asset requirements.
     for match in CONTENT_PATTERN.finditer(text):
         findings.append(
             _make_finding(
@@ -292,6 +343,7 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
         )
         entity_matches.append(match.span())
 
+    # Contextual requirements.
     for category, pattern in CONTEXT_PATTERNS:
         for match in pattern.finditer(text):
 
