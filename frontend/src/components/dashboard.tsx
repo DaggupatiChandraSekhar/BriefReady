@@ -25,7 +25,7 @@ export interface WorkspaceUser {
 
 interface DashboardProps {
   user: WorkspaceUser;
-  page: "dashboard" | "analysis" | "history" | "settings";
+ page: "app" | "dashboard" | "analysis" | "history" | "settings";
   onNavigate: (
     page: "dashboard" | "analysis" | "history" | "settings"
   ) => void;

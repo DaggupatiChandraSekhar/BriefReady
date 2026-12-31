@@ -30,6 +30,7 @@ import AnalysisResults from "./components/AnalysisResults";
 type Page =
   | "home"
   | "auth"
+  | "app"
   | "dashboard"
   | "analysis"
   | "history"
@@ -205,6 +206,7 @@ function App() {
 
           {/* ANALYSIS RESULTS */}
           {state.result && (
+          <div className="redesigned-analysis">
             <AnalysisResults
               result={state.result}
               originalText={state.originalText}
@@ -212,7 +214,8 @@ function App() {
               setActiveTab={setActiveTab}
               dispatch={dispatch}
             />
-          )}
+          </div>
+        )}
 
           {/* BENEFITS */}
           {!state.result && (
