@@ -1,11 +1,13 @@
-# Python
+# Environment variables and API secrets
+.env
+.env.*
+!.env.example
+
+# Python cache files
 __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Virtual environment
-.venv/
+# Virtual environments
 venv/
-
-# Environment variables
-.env
+.venv/
