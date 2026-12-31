@@ -11,3 +11,23 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+
+# Node dependencies
+node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+frontend/coverage/
+
+# IDE
+.vscode/
