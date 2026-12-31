@@ -62,6 +62,27 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
     # 2. Classify extracted candidates.
     classified = classify_candidates(candidates)
 
+    # 2a. Remove redundant acceptance criteria that repeat
+    # an already extracted feature requirement.
+    feature_findings = [
+        item.finding
+        for item in classified
+        if item.finding.category == "feature"
+    ]
+
+    classified = [
+        item
+        for item in classified
+        if not (
+            item.finding.category == "acceptance_criteria"
+            and any(
+                item.finding.start < feature.end
+                and item.finding.end > feature.start
+                for feature in feature_findings
+            )
+        )
+    ]
+
     # 3. Detect ambiguity in the original request.
     ambiguities = detect_ambiguity(text)
 
@@ -203,40 +224,6 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
     )
 
 
-def analyze_request(text: str, assisted: bool = False) -> dict:
-    """
-    Unified public entry point for the BriefReady NLP engine.
-
-    Args:
-        text: Original client project request.
-        assisted: Enable optional Gemini-assisted analysis.
-
-    Returns:
-        Dictionary containing brief, checklist, findings,
-        ambiguities, missing decisions, contradictions,
-        notice, and clarification questions.
-
-    Raises:
-        TypeError: If text is not a string or assisted is not boolean.
-        ValueError: If text exceeds the 10000 character limit.
-    """
-
-    if not isinstance(text, str):
-        raise TypeError("Input text must be a string.")
-
-    if not isinstance(assisted, bool):
-        raise TypeError("assisted must be a boolean.")
-
-    if len(text) > 10000:
-        raise ValueError("Input text exceeds the 10000 character limit.")
-
-    from engine.generator import generate_outputs
-
-    result = run_rules(text, assisted=assisted)
-
-    outputs = generate_outputs(result)
-
-    return asdict(outputs)
 def analyze_request(text: str, assisted: bool = False) -> dict:
     """Unified public entry point for BriefReady AI/NLP engine."""
 
