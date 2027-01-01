@@ -61,6 +61,7 @@ def suggest_findings(text: str, timeout: int = 20) -> LLMResult:
         'constraint|deadline|responsibility|content|acceptance_criteria",'
         '"label":"short label","evidence":"exact quote from source",'
         '"reason":"why this requirement matters"}]}\n\n'
+        "The response must be a JSON object containing a findings array. "
         "Never invent facts, dates, people, features, technologies, "
         "or requirements. Every finding must contain an exact quote "
         "from the original request. If uncertain, omit it. "
@@ -109,10 +110,16 @@ def suggest_findings(text: str, timeout: int = 20) -> LLMResult:
 
         parsed = json.loads(content)
 
-        if not isinstance(parsed, dict):
-            raise ValueError("LLM output must be a JSON object.")
-
-        findings = parsed.get("findings", [])
+        # Accept both supported response structures:
+        # {"findings": [...]} and [...]
+        if isinstance(parsed, dict):
+            findings = parsed.get("findings", [])
+        elif isinstance(parsed, list):
+            findings = parsed
+        else:
+            raise ValueError(
+                "LLM output must be a JSON object or findings list."
+            )
 
         if not isinstance(findings, list):
             raise ValueError("LLM findings must be a list.")
