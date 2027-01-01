@@ -1,532 +1,281 @@
-# \# BriefReady
+# BriefReady
+
+### AI-Powered Project Brief Review and Requirement Clarification
+
+**Turn unclear client requests into clear, structured, and actionable project plans.**
+
+BriefReady is an AI-powered project requirement analysis platform designed for freelancers and small development teams. It helps users understand client requirements before starting a project by identifying confirmed requirements, unclear statements, missing decisions, and potential contradictions.
+
+The platform transforms an unstructured project description into a structured project brief, clarification questions, and an actionable checklist.
+
+---
+
+## Key Features
+
+- **Requirement Extraction:** Identifies project objectives, deliverables, features, constraints, and deadlines from client descriptions.
+- **Requirement Classification:** Categorizes findings into Confirmed, Unclear, and Missing.
+- **AI-Assisted Analysis:** Uses optional Google Gemini assistance to identify additional requirement insights.
+- **Project Brief Generation:** Organizes extracted information into a structured project brief.
+- **Clarification Questions:** Highlights missing information that needs to be discussed with the client.
+- **Actionable Checklist:** Generates useful tasks to support project planning.
+- **Evidence-Based Analysis:** Connects identified requirements to the original client statements.
+- **Ambiguity Detection:** Identifies vague requirements that need further clarification.
+- **Contradiction Detection:** Highlights conflicting information, such as different project deadlines.
+- **Input Validation:** Handles invalid, empty, and oversized requests.
+
+---
+
+## Technology Stack
 
-# 
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, FastAPI |
+| NLP Engine | Python, Rule-Based NLP |
+| AI Integration | Google Gemini API |
+| Data Validation | Pydantic |
+| Testing | unittest, pytest, Vitest |
 
-# \*\*AI-Powered Project Brief Review \& Requirement Clarification\*\*
+---
 
-# 
+## Project Architecture
 
-# BriefReady helps freelancers and small teams turn unstructured client requests into clear, structured, actionable project briefs.
+```text
+BriefReady/
+│
+├── backend/
+│   ├── api/
+│   ├── schemas/
+│   ├── services/
+│   ├── tests/
+│   ├── config.py
+│   └── main.py
+│
+├── engine/
+│   ├── extractor.py
+│   ├── classifier.py
+│   ├── rules.py
+│   ├── decision_catalog.py
+│   ├── ambiguity.py
+│   ├── contradiction.py
+│   ├── validator.py
+│   ├── generator.py
+│   └── llm_client.py
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── tests/
+├── docs/
+├── .env.example
+└── README.md
+```
 
-# 
+---
 
-# Instead of starting development with incomplete requirements, users can analyze a project request, identify missing decisions, review uncertainties, and prepare a practical project checklist.
+## How It Works
 
-# 
+1. **Enter Project Requirements:** The user provides a description of the project received from a client.
+2. **Analyze Requirements:** The NLP engine extracts and classifies important project information.
+3. **Identify Missing Information:** The system detects unclear requirements, missing decisions, and contradictions.
+4. **Generate Project Brief:** The extracted information is organized into a structured brief.
+5. **Review Clarification Questions:** The user can identify important questions that should be answered by the client.
+6. **Prepare Project Checklist:** The system generates an actionable checklist to support project planning.
 
-# \## Features
+---
 
-# 
+## Installation and Setup
 
-# \- \*\*Requirement extraction:\*\* Identifies project objectives, deliverables, features, constraints, and deadlines.
+### Prerequisites
 
-# \- \*\*Requirement classification:\*\* Organizes findings into Confirmed, Unclear, and Missing categories.
+Make sure the following tools are installed:
 
-# \- \*\*AI-assisted analysis:\*\* Provides optional AI-generated suggestions alongside the rule-based NLP engine.
+- Python 3.10 or later
+- Node.js and npm
+- Git
 
-# \- \*\*Project brief generation:\*\* Converts client requests into structured project information.
+### 1. Clone the Repository
 
-# \- \*\*Clarification questions:\*\* Highlights important unanswered questions that should be discussed with clients.
+```bash
+git clone https://github.com/DaggupatiChandraSekhar/BriefReady.git
+cd BriefReady
+```
 
-# \- \*\*Actionable checklist:\*\* Organizes project tasks into useful categories.
+### 2. Install Backend Dependencies
 
-# \- \*\*Evidence-based findings:\*\* Connects confirmed requirements to the original client request.
+Create a virtual environment:
 
-# \- \*\*Input validation:\*\* Handles empty requests, invalid inputs, and oversized requests.
+```bash
+py -m venv .venv
+```
 
-# \- \*\*API protection:\*\* Includes request rate limiting and standardized error responses.
+Activate it on Windows:
 
-# 
+```powershell
+.venv\Scripts\activate
+```
 
-# \## Technology Stack
+Install the required packages:
 
-# 
+```bash
+py -m pip install -r backend/requirements.txt
+```
 
-# | Component | Technology |
+### 3. Configure Environment Variables
 
-# |---|---|
+Create a `.env` file in the root directory.
 
-# | Frontend | React, TypeScript, Vite |
+For optional AI-assisted analysis, add:
 
-# | Backend | Python, FastAPI |
+```env
+LLM_API_KEY=your_api_key
+LLM_MODEL=your_supported_gemini_model
+```
 
-# | NLP Engine | Python, Rule-based NLP |
+Replace the values with your actual configuration.
 
-# | AI Assistance | Google Gemini API |
+The rule-based NLP engine can operate without an AI API key.
 
-# | API Validation | Pydantic |
+**Important:** Never upload your `.env` file or API keys to GitHub.
 
-# | Testing | unittest, pytest, Vitest |
+### 4. Start the Backend
 
-# 
+From the project root, execute:
 
-# \## Project Structure
+```bash
+py -m uvicorn backend.main:app --reload
+```
 
-# 
+The backend will run at:
 
-# ```text
+`http://127.0.0.1:8000`
 
-# BriefReady/
+API documentation:
 
-# │
+`http://127.0.0.1:8000/docs`
 
-# ├── backend/
+### 5. Install and Start the Frontend
 
-# │   ├── api/
+Open another terminal:
 
-# │   ├── schemas/
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-# │   ├── services/
+The frontend will be available at:
 
-# │   ├── tests/
+`http://localhost:5173`
 
-# │   ├── config.py
+---
 
-# │   ├── main.py
+## API Endpoints
 
-# │   └── requirements.txt
+### Health Check
 
-# │
+```http
+GET /api/v1/health
+```
 
-# ├── engine/
+Used to check backend availability.
 
-# │   ├── extractor.py
+### Project Requirement Analysis
 
-# │   ├── classifier.py
+```http
+POST /api/v1/analyses
+```
 
-# │   ├── rules.py
+Example request:
 
-# │   ├── decision\_catalog.py
+```json
+{
+  "text": "I need a website for my bakery where customers can view cakes, check prices, place orders online, pay using UPI, and track their orders. The website should work on mobile phones and desktops. I need it completed within 30 days.",
+  "assisted": false
+}
+```
 
-# │   ├── ambiguity.py
+Set `assisted` to `true` to enable optional AI-assisted analysis.
 
-# │   ├── contradiction.py
+The response contains structured project analysis, including requirement findings, project brief, checklist, clarification questions, and analysis information.
 
-# │   ├── validator.py
+**Maximum input length:** 10,000 characters.
 
-# │   ├── generator.py
+---
 
-# │   └── llm\_client.py
+## Testing
 
-# │
+BriefReady includes automated tests to verify the NLP engine and backend functionality.
 
-# ├── frontend/
+### Run NLP Engine Tests
 
-# │   ├── src/
+```bash
+py -m unittest discover -s tests -v
+```
 
-# │   ├── public/
+### Run Backend Tests
 
-# │   ├── package.json
+```bash
+py -m pytest backend/tests -v
+```
 
-# │   └── vite.config.ts
+### Build the Frontend
 
-# │
+```bash
+cd frontend
+npm run build
+```
 
-# ├── tests/
+---
 
-# │
+## Test Results
 
-# ├── docs/
+The following checks have successfully passed in the local development environment:
 
-# ├── .env.example
+| Component | Result |
+|---|---|
+| NLP Engine | 29 tests passed |
+| Backend API | 17 tests passed |
+| Frontend Production Build | Successful |
+| Total Backend and NLP Tests | 46 passed |
 
-# └── README.md
+---
 
-# ```
+## Deployment
 
-# 
+BriefReady contains two main application components:
 
-# \## Installation and Setup
+**Frontend:** React application that can be built for production using Vite.
 
-# 
+**Backend:** FastAPI application that provides the requirement analysis API.
 
-# \### Prerequisites
+The frontend production files are generated in:
 
-# 
+```text
+frontend/dist/
+```
 
-# \- Python 3.10 or later
+Production deployment requires configuring the frontend API connection, backend hosting, environment variables, and HTTPS.
 
-# \- Node.js and npm
+---
 
-# \- Git
+## Team
 
-# 
+BriefReady is developed as a collaborative hackathon project.
 
-# \### 1. Clone the repository
+The project brings together frontend development, backend engineering, and AI/NLP technologies to improve the way project requirements are understood and planned.
 
-# 
+---
 
-# ```bash
+## License
 
-# git clone https://github.com/DaggupatiChandraSekhar/BriefReady.git
+No license has been specified yet.
 
-# cd BriefReady
+---
 
-# ```
+### BriefReady
 
-# 
-
-# \### 2. Set up the Python environment
-
-# 
-
-# ```bash
-
-# py -m venv .venv
-
-# ```
-
-# 
-
-# Activate the environment on Windows:
-
-# 
-
-# ```powershell
-
-# .venv\\Scripts\\activate
-
-# ```
-
-# 
-
-# Install backend dependencies:
-
-# 
-
-# ```bash
-
-# py -m pip install -r backend/requirements.txt
-
-# ```
-
-# 
-
-# Install any additional root-level dependencies listed in `requirements.txt`, if present.
-
-# 
-
-# \### 3. Configure environment variables
-
-# 
-
-# Create a `.env` file in the project root.
-
-# 
-
-# For optional AI-assisted analysis, configure:
-
-# 
-
-# ```env
-
-# LLM\_API\_KEY=your\_api\_key
-
-# LLM\_MODEL=your\_supported\_gemini\_model
-
-# ```
-
-# 
-
-# Keep API keys private. Never commit `.env` to GitHub.
-
-# 
-
-# The rule-based engine can be used without optional AI assistance.
-
-# 
-
-# \### 4. Start the backend
-
-# 
-
-# From the project root:
-
-# 
-
-# ```bash
-
-# py -m uvicorn backend.main:app --reload
-
-# ```
-
-# 
-
-# Backend:
-
-# 
-
-# http://127.0.0.1:8000
-
-# 
-
-# API documentation:
-
-# 
-
-# http://127.0.0.1:8000/docs
-
-# 
-
-# \### 5. Start the frontend
-
-# 
-
-# Open another terminal:
-
-# 
-
-# ```bash
-
-# cd frontend
-
-# npm install
-
-# npm run dev
-
-# ```
-
-# 
-
-# Frontend:
-
-# 
-
-# http://localhost:5173
-
-# 
-
-# The Vite development server proxies `/api` requests to the local backend on port 8000.
-
-# 
-
-# \## API Reference
-
-# 
-
-# \### Health Check
-
-# 
-
-# ```http
-
-# GET /api/v1/health
-
-# ```
-
-# 
-
-# \### Analyze Project Request
-
-# 
-
-# ```http
-
-# POST /api/v1/analyses
-
-# Content-Type: application/json
-
-# ```
-
-# 
-
-# Example request:
-
-# 
-
-# ```json
-
-# {
-
-# &#x20; "text": "I need a website for my bakery where customers can view cakes, check prices, place orders online, pay using UPI, and track their orders. The website should work on mobile phones and desktops. I need it completed within 30 days.",
-
-# &#x20; "assisted": false
-
-# }
-
-# ```
-
-# 
-
-# Set `assisted` to `true` to enable optional AI-assisted suggestions.
-
-# 
-
-# The API returns structured analysis containing:
-
-# 
-
-# \- Analysis ID
-
-# \- Project type
-
-# \- Requirement findings
-
-# \- Generated project brief
-
-# \- Project checklist
-
-# \- Clarification questions
-
-# \- Optional analysis notice
-
-# 
-
-# \*\*Input limit:\*\* 10,000 characters.
-
-# 
-
-# \*\*Rate limit:\*\* 30 analysis requests per minute per client IP.
-
-# 
-
-# \## Running Tests
-
-# 
-
-# \### NLP Engine Tests
-
-# 
-
-# From the project root:
-
-# 
-
-# ```bash
-
-# py -m unittest discover -s tests -v
-
-# ```
-
-# 
-
-# \### Backend Tests
-
-# 
-
-# ```bash
-
-# py -m pytest backend/tests -v
-
-# ```
-
-# 
-
-# \### Frontend Production Build
-
-# 
-
-# ```bash
-
-# cd frontend
-
-# npm run build
-
-# ```
-
-# 
-
-# \### Frontend Tests
-
-# 
-
-# ```bash
-
-# cd frontend
-
-# npm test
-
-# ```
-
-# 
-
-# \## Current Verification
-
-# 
-
-# The following checks have passed in the development environment:
-
-# 
-
-# | Test | Result |
-
-# |---|---:|
-
-# | NLP engine tests | 29 passed |
-
-# | Backend API tests | 17 passed |
-
-# | Frontend TypeScript and Vite build | Successful |
-
-# | Total backend and NLP tests | 46 passed |
-
-# 
-
-# These results represent local development verification, not independent production testing.
-
-# 
-
-# \## Deployment Notes
-
-# 
-
-# BriefReady consists of two deployable components:
-
-# 
-
-# 1\. \*\*Frontend:\*\* Build the React application using `npm run build`. The production output is generated in `frontend/dist`.
-
-# 2\. \*\*Backend:\*\* Deploy the FastAPI application using an ASGI server such as Uvicorn.
-
-# 
-
-# For production deployment:
-
-# 
-
-# \- Configure the frontend to communicate with the deployed backend API.
-
-# \- Configure a reverse proxy or equivalent API routing for `/api`.
-
-# \- Set environment variables securely on the hosting platform.
-
-# \- Configure CORS if frontend and backend use different origins.
-
-# \- Use HTTPS.
-
-# \- Never expose API keys in frontend code.
-
-# \- Verify the health endpoint and perform an actual analysis request after deployment.
-
-# 
-
-# Docker deployment configuration is not included in this setup.
-
-# 
-
-# \## Team
-
-# 
-
-# \*\*BriefReady\*\* is a collaborative project developed as a hackathon solution.
-
-# 
-
-# The team combines frontend development, backend API development, and AI/NLP engineering to simplify project requirement analysis.
-
-# 
-
-# \## License
-
-# 
-
-# Add the appropriate project license before distributing this software publicly.
-
-# 
-
-# \---
-
-# 
-
-# \*\*BriefReady — Turn unclear client requests into clear project plans.\*\*
-
+**Understand requirements. Identify missing details. Build with clarity.**
