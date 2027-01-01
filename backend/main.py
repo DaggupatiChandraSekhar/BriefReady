@@ -5,7 +5,6 @@ BriefReady API Application Entry Point
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from backend.config import settings
@@ -27,6 +26,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://briefready-frontend-iwdj.onrender.com",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
     ],
     allow_credentials=False,
     allow_methods=["*"],
