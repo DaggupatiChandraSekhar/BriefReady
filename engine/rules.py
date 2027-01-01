@@ -1,5 +1,5 @@
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 from engine.extractor import extract_candidates
 from engine.classifier import (
@@ -24,21 +24,7 @@ class RulesEngineResult:
 
 
 def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
-    """
-    Run BriefReady's rule-based NLP analysis.
-
-    Args:
-        text: Original client project request.
-        assisted: Enable optional LLM-assisted suggestions.
-
-    Returns:
-        RulesEngineResult containing validated findings,
-        ambiguities, missing decisions, contradictions,
-        rejected findings, and an optional notice.
-
-    Raises:
-        TypeError: If text is not a string or assisted is not boolean.
-    """
+    """Run BriefReady's rule-based NLP analysis with optional AI assistance."""
 
     if not isinstance(text, str):
         raise TypeError("Input text must be a string.")
@@ -56,14 +42,11 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
             notice=None,
         )
 
-    # 1. Extract candidate requirements using Python rules.
+    # 1. Extract and classify requirements.
     candidates = extract_candidates(text)
-
-    # 2. Classify extracted candidates.
     classified = classify_candidates(candidates)
 
-    # 2a. Remove redundant acceptance criteria that repeat
-    # an already extracted feature requirement.
+    # 2. Remove redundant acceptance criteria overlapping features.
     feature_findings = [
         item.finding
         for item in classified
@@ -83,32 +66,26 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
         )
     ]
 
-    # 3. Detect ambiguity in the original request.
+    # 3. Detect ambiguities, missing decisions and contradictions.
     ambiguities = detect_ambiguity(text)
-
-    # 4. Detect project decisions that were not specified.
     missing_decisions = detect_missing_decisions(text)
-
-    # 5. Detect contradictions between requirements.
     contradictions = detect_contradictions(text)
 
-    # 6. Downgrade findings involved in conflicting deadlines.
+    # 4. Downgrade findings involved in conflicting deadlines.
     deadline_conflict_spans = []
 
     for contradiction in contradictions:
         if contradiction.category == "deadline":
-            deadline_conflict_spans.extend(
-                [
-                    (
-                        contradiction.first_start,
-                        contradiction.first_end,
-                    ),
-                    (
-                        contradiction.second_start,
-                        contradiction.second_end,
-                    ),
-                ]
-            )
+            deadline_conflict_spans.extend([
+                (
+                    contradiction.first_start,
+                    contradiction.first_end,
+                ),
+                (
+                    contradiction.second_start,
+                    contradiction.second_end,
+                ),
+            ])
 
     adjusted_classified = []
 
@@ -118,8 +95,7 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
         overlaps_conflict = any(
             finding.start < conflict_end
             and finding.end > conflict_start
-            for conflict_start, conflict_end
-            in deadline_conflict_spans
+            for conflict_start, conflict_end in deadline_conflict_spans
         )
 
         if overlaps_conflict:
@@ -139,7 +115,7 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
 
     classified = adjusted_classified
 
-    # 7. Validate rule-based findings against the source.
+    # 5. Validate rule-based findings.
     validated_findings = []
     rejected_findings = []
 
@@ -153,26 +129,38 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
         if result.valid:
             validated_findings.append(item)
         else:
-            rejected_findings.append(
-                {
-                    "finding": item.finding,
-                    "reason": result.message,
-                }
-            )
+            rejected_findings.append({
+                "finding": item.finding,
+                "reason": result.message,
+            })
 
-    # 8. Optionally request additional LLM suggestions.
+    # 6. Optional AI-assisted suggestions.
     notice = None
 
     if assisted:
         llm_result = suggest_findings(text)
-
         notice = llm_result.notice
 
         if llm_result.success:
             for suggestion in llm_result.suggestions:
 
-                # Validate every AI suggestion against the
-                # original source before accepting it.
+                # Safely skip duplicate suggestions.
+                duplicate = any(
+                    isinstance(existing, ClassifiedFinding)
+                    and existing.finding.category == suggestion.category
+                    and (
+                        existing.finding.evidence.strip().lower()
+                        == suggestion.evidence.strip().lower()
+                        or existing.finding.label.strip().lower()
+                        == suggestion.label.strip().lower()
+                    )
+                    for existing in validated_findings
+                )
+
+                if duplicate:
+                    continue
+
+                # Validate AI evidence against the original request.
                 result = validate_finding(
                     text,
                     suggestion,
@@ -180,26 +168,10 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
                 )
 
                 if not result.valid:
-                    rejected_findings.append(
-                        {
-                            "finding": suggestion,
-                            "reason": result.message,
-                        }
-                    )
-                    continue
-
-                # Avoid adding an identical finding twice.
-                duplicate = any(
-                    existing.finding.category
-                    == suggestion.category
-                    and existing.finding.evidence
-                    == suggestion.evidence
-                    and existing.finding.label
-                    == suggestion.label
-                    for existing in validated_findings
-                )
-
-                if duplicate:
+                    rejected_findings.append({
+                        "finding": suggestion,
+                        "reason": result.message,
+                    })
                     continue
 
                 validated_findings.append(
@@ -213,7 +185,7 @@ def run_rules(text: str, assisted: bool = False) -> RulesEngineResult:
                     )
                 )
 
-    # 9. Return the combined analysis.
+    # 7. Return combined results.
     return RulesEngineResult(
         findings=validated_findings,
         ambiguities=ambiguities,

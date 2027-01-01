@@ -198,10 +198,13 @@ def _has_mention(key, text):
             r"\b(search|login|sign up|signup|checkout|online ordering|"
             r"booking|cart|registration|filtering|user account|"
             r"gallery|dashboard|reporting)\b",
-            r"\b(order|ordering|purchase|buy)\b.{0,40}"
+            r"\b(order|orders|ordering|purchase|buy)\b.{0,40}"
             r"\b(online|through the website|on the website)\b",
             r"\b(online|through the website|on the website)\b"
-            r".{0,40}\b(order|ordering|purchase|buy)\b",
+            r".{0,40}\b(order|orders|ordering|purchase|buy)\b",
+            r"\b(view|display|show)\b.{0,30}\b(cakes|products|items)\b",
+            r"\b(check|view|see|display|show)\b.{0,30}\b(prices|pricing)\b",
+            r"\b(track|tracking)\b.{0,30}\b(orders|order)\b",
         ],
         "hosting_domain": [
             r"\b(hosting|domain|server|deployment|deploy)\b",
@@ -229,7 +232,11 @@ def _has_mention(key, text):
         ],
         "payment_rules": [
             r"\b(payment|payments|payment methods|payment gateway|"
-            r"online payment|cash on delivery|refund|deposit)\b",
+            r"online payment|cash on delivery|refund|deposit|upi)\b",
+            r"\b(pay|payment|payments)\b.{0,30}"
+            r"\b(upi|cash|card|online)\b",
+            r"\b(upi|cash|card|online)\b.{0,30}"
+            r"\b(pay|payment|payments)\b",
         ],
         "cancellations": [
             r"\b(cancel|cancellation|reschedule|rescheduling)\b",

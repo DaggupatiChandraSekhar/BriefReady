@@ -16,8 +16,6 @@ class CandidateFinding:
 
 
 # Project outputs and application types.
-# Business domains such as bakery, restaurant, school, and hospital
-# are not treated as deliverables by themselves.
 DELIVERABLE_PATTERN = re.compile(
     r"\b("
     r"portfolio|e-commerce|ecommerce|"
@@ -35,25 +33,17 @@ DELIVERABLE_PATTERN = re.compile(
 )
 
 
-# Standalone page names that are commonly mentioned without
-# the word "page", e.g. "homepage, menu and contact page".
 PAGE_NAME_PATTERN = re.compile(
     r"\b("
     r"homepage|home\s+page|"
-    r"menu|"
-    r"contact|"
-    r"about|"
-    r"services|"
-    r"products|"
-    r"pricing|"
-    r"gallery|"
-    r"faq|"
-    r"blog"
+    r"menu|contact|about|services|products|pricing|"
+    r"gallery|faq|blog"
     r")\b",
     re.IGNORECASE,
 )
 
 
+# Functional requirements, including bakery and e-commerce features.
 FEATURE_PATTERN = re.compile(
     r"\b("
     r"export\s+reports\s+to\s+csv|"
@@ -62,11 +52,21 @@ FEATURE_PATTERN = re.compile(
     r"export\s+reports|"
     r"sales\s+dashboard|"
     r"monthly\s+sales|"
+
     r"online\s+ordering|"
     r"online\s+order(?:ing)?\s+for\s+"
     r"(?:cakes?|products?|food|items)|"
-    r"order\s+(?:cakes?|products?|food|items)"
-    r"\s+online|"
+    r"order\s+(?:cakes?|products?|food|items)\s+online|"
+    r"place\s+(?:an?\s+)?orders?\s+online|"
+
+    r"view\s+(?:the\s+)?(?:cakes?|products?|items?)|"
+    r"(?:check|view|see|display|show)\s+"
+    r"(?:the\s+)?(?:prices?|pricing)|"
+
+    r"pay\s+(?:using|via|through)\s+upi|"
+    r"upi\s+payments?|"
+    r"track\s+(?:(?:their|customer|customer's)\s+)?orders?|"
+
     r"appointment\s+booking|"
     r"book\s+appointments|"
     r"email\s+reminders|"
@@ -75,6 +75,7 @@ FEATURE_PATTERN = re.compile(
     r"payment\s+gateway|"
     r"shopping\s+cart|"
     r"checkout|"
+
     r"user\s+registration|"
     r"user\s+login|"
     r"sign\s*up|"
@@ -295,8 +296,6 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
         entity_matches.append(match.span())
 
     # Individual page names.
-    # Avoid duplicate matches when the name is already part
-    # of a phrase such as "contact page" or "homepage".
     for match in PAGE_NAME_PATTERN.finditer(text):
         covered_by_deliverable = any(
             start <= match.start() and match.end() <= end
@@ -346,7 +345,6 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
     # Contextual requirements.
     for category, pattern in CONTEXT_PATTERNS:
         for match in pattern.finditer(text):
-
             if (
                 category == "responsibility"
                 and _is_redundant_content_responsibility(match, text)
