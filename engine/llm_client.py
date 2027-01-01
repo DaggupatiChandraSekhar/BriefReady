@@ -27,7 +27,7 @@ def is_llm_configured() -> bool:
     )
 
 
-def suggest_findings(text: str, timeout: int = 20) -> LLMResult:
+def suggest_findings(text: str, timeout: int = 60) -> LLMResult:
     if not isinstance(text, str):
         raise TypeError("Input text must be a string.")
 
