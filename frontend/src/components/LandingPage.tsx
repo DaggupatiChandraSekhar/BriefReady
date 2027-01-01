@@ -1,4 +1,4 @@
-﻿import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 interface LandingPageProps {
   onLaunch: () => void;
@@ -42,3 +42,4 @@ export default function LandingPage({ onLaunch }: LandingPageProps) {
     </main>
   );
 }
+
