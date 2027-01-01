@@ -149,6 +149,7 @@ def _is_explicit_requirement(finding: CandidateFinding) -> bool:
     """Recognize specific extracted phrases even when short."""
 
     return finding.category in {
+        "objective",
         "deliverable",
         "feature",
         "content",

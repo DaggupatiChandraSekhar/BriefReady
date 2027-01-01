@@ -92,6 +92,13 @@ FEATURE_PATTERN = re.compile(
     r"android\s+and\s+ios|"
     r"ios|"
     r"android"
+    r"browse\s+(?:the\s+)?(?:cakes?(?:\s+and\s+pastries)?|"
+    r"pastries|products?|items?)|"
+    r"place\s+(?:an?\s+)?orders?|"
+    r"manage\s+(?:the\s+)?products?|"
+    r"update\s+(?:the\s+)?prices?|"
+    r"view\s+(?:the\s+)?incoming\s+orders?|"
+    r"monitor\s+(?:the\s+)?sales|"
     r")\b",
     re.IGNORECASE,
 )
@@ -173,14 +180,14 @@ CONTEXT_PATTERNS: List[Tuple[str, re.Pattern]] = [
         ),
     ),
 
-    (
+        (
         "acceptance_criteria",
         re.compile(
             r"\b("
-            r"(?:must|should|needs?\s+to|has\s+to|will)\s+"
-            r"(?:work|function|pass|support|allow|include|"
-            r"meet|satisfy|be\s+able\s+to)"
-            r"[^.!?]*"
+            r"(?:acceptance|success)\s+criteria\s*[:\-]?\s*[^.!?]*|"
+            r"(?:completed|complete|accepted|approved)\s+when\s+[^.!?]*|"
+            r"(?:must|needs?\s+to|has\s+to)\s+"
+            r"(?:pass|meet|satisfy)\s+[^.!?]*"
             r")",
             re.IGNORECASE,
         ),
@@ -210,6 +217,13 @@ ACTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+OBJECTIVE_PATTERN = re.compile(
+    r"\b(?:wants?\s+to|needs?\s+to|plans?\s+to|aims?\s+to|"
+    r"looking\s+to)\s+"
+    r"(?P<action>(?:build|create|develop|design|make|launch|"
+    r"implement)\s+[^.!?]+)",
+    re.IGNORECASE,
+)
 
 def _is_negated(text: str, start: int) -> bool:
     prefix = text[max(0, start - 60):start].lower()
@@ -360,16 +374,29 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
                 )
             )
 
-    has_deadline = any(
+        has_deadline = any(
         finding.category == "deadline"
         for finding in findings
     )
 
-    if (
-        not entity_matches
-        and not has_deadline
-        and ACTION_PATTERN.search(text)
-    ):
+    objective_match = OBJECTIVE_PATTERN.search(text)
+
+    if objective_match:
+        action_start, action_end = objective_match.span("action")
+        evidence = text[action_start:action_end]
+
+        findings.append(
+            CandidateFinding(
+                category="objective",
+                label=evidence.strip(),
+                evidence=evidence,
+                start=action_start,
+                end=action_end,
+                reason="Project objective extracted from the stated goal.",
+            )
+        )
+
+    elif not entity_matches and not has_deadline and ACTION_PATTERN.search(text):
         findings.append(
             CandidateFinding(
                 category="objective",
@@ -377,15 +404,11 @@ def _extract_from_segment(text: str) -> List[CandidateFinding]:
                 evidence=text,
                 start=0,
                 end=len(text),
-                reason=(
-                    "General project objective inferred "
-                    "from an action statement."
-                ),
+                reason="General project objective inferred from an action statement.",
             )
         )
 
     return findings
-
 
 def _deduplicate(
     findings: List[CandidateFinding],
